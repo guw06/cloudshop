@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="card">
+  <h1>{{ p.name }}</h1>
+  <p class="muted">Категория: {{ p.category }}</p>
+  <p>{{ p.description }}</p>
+  <p><strong>Цена:</strong> {{ p.price }} ₸</p>
+  <p><strong>В наличии:</strong> {{ p.quantity }} шт.</p>
+  <a class="btn" href="{{ url_for('edit', product_id=p.id) }}">Изменить</a>
+  <a href="{{ url_for('index') }}">← К списку</a>
+</article>
+{% endblock %}

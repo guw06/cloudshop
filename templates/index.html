@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="filters" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="Поиск товара...">
+  <select name="category">
+    <option value="">Все категории</option>
+    {% for c in categories %}
+    <option value="{{ c.category }}" {% if c.category == selected %}selected{% endif %}>{{ c.category }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Найти</button>
+  <a href="{{ url_for('index') }}">Сбросить</a>
+</form>
+
+<p class="muted">Найдено товаров: {{ products|length }}</p>
+
+<table>
+  <tr><th>ID</th><th>Название</th><th>Категория</th><th>Цена, ₸</th><th>Кол-во</th><th>Действия</th></tr>
+  {% for p in products %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td><a href="{{ url_for('product', product_id=p.id) }}">{{ p.name }}</a></td>
+    <td>{{ p.category }}</td>
+    <td>{{ p.price }}</td>
+    <td>{{ p.quantity }}</td>
+    <td class="actions">
+      <a href="{{ url_for('edit', product_id=p.id) }}">Изменить</a>
+      <form method="post" action="{{ url_for('delete', product_id=p.id) }}"
+            onsubmit="return confirm('Удалить товар?');">
+        <button class="link danger" type="submit">Удалить</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">Ничего не найдено</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

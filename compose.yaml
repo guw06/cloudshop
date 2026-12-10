@@ -1,0 +1,37 @@
+services:
+  web:
+    build: .
+    image: cloudshop:1.0
+    container_name: cloudshop-web
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: cloudshop
+      DB_USER: shop
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    container_name: cloudshop-db
+    environment:
+      POSTGRES_DB: cloudshop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d cloudshop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    # ports НЕ публикуются: БД доступна только контейнеру web внутри сети Docker
+
+volumes:
+  pgdata:
